@@ -37,7 +37,7 @@ class CategoryColor(Enum):
         Raises ValueError if not found whithin the collection of colors.
         """
         try:
-            return cls(color.capitalize())  # 'preset0' to 'Preset0'
+            return cls(color.lower())  # 'Preset0' to 'preset0'
         except ValueError:
             pass
         try:
