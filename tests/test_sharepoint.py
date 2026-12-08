@@ -3,7 +3,7 @@ from unittest import mock
 import pytest
 
 from O365.connection import MSGraphProtocol
-from O365.sharepoint import SharepointListItem
+from O365.sharepoint import SharepointListItem, Site
 
 
 def list_item(fields=None, column_name_cw=None):
@@ -25,6 +25,44 @@ def list_item(fields=None, column_name_cw=None):
             **{"__cloud_data__": cloud_data},
         )
     return SharepointListItem(parent=parent, **{"__cloud_data__": cloud_data})
+
+
+def test_get_lists_uses_default_graph_selection():
+    parent = mock.Mock(protocol=MSGraphProtocol(), main_resource="")
+    site = Site(parent=parent, **{"__cloud_data__": {"id": "site-id"}})
+    parent.con.get.return_value.json.return_value = {"value": []}
+
+    assert site.get_lists() == []
+    args, kwargs = parent.con.get.call_args
+    assert args == (site.build_url("/lists"),)
+    assert "$select" not in (kwargs.get("params") or {})
+
+
+def test_get_lists_can_include_system_lists():
+    parent = mock.Mock(protocol=MSGraphProtocol(), main_resource="")
+    site = Site(parent=parent, **{"__cloud_data__": {"id": "site-id"}})
+    pages = {
+        "id": "pages", "displayName": "Site Pages", "system": {},
+        "webUrl": "https://example.com/SitePages", "list": {"template": "webPageLibrary"},
+    }
+    lists_response = mock.Mock()
+    lists_response.json.return_value = {"value": [pages]}
+    columns_response = mock.Mock()
+    columns_response.json.return_value = {"value": []}
+    parent.con.get.side_effect = [lists_response, columns_response]
+
+    result, = site.get_lists(include_system=True)
+
+    args, kwargs = parent.con.get.call_args_list[0]
+    assert args == (site.build_url("/lists"),)
+    assert set(kwargs["params"]["$select"].split(",")) >= {
+        "system", "id", "displayName", "name", "description", "webUrl", "list",
+        "createdDateTime", "lastModifiedDateTime", "createdBy", "lastModifiedBy",
+    }
+    assert result.object_id == "pages"
+    assert result.name == "Site Pages"
+    assert result.web_url == pages["webUrl"]
+    assert result.template == "webPageLibrary"
 
 
 class TestSharepointListItemUpdateFields:
