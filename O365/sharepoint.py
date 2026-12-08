@@ -565,14 +565,20 @@ class Site(ApiComponent):
         return [self.__class__(parent=self, **{self._cloud_data_key: site}) for
                 site in data.get('value', [])]
 
-    def get_lists(self):
+    def get_lists(self, include_system=False):
         """ Returns a collection of lists within this site
 
+        :param bool include_system: include system-managed lists such as Site Pages
         :rtype: list[SharepointList]
         """
         url = self.build_url(self._endpoints.get('get_lists'))
 
-        response = self.con.get(url)
+        params = None
+        if include_system:
+            # Selecting system also requires selecting the fields used by SharepointList.
+            params = {'$select': 'system,id,name,displayName,description,webUrl,list,'
+                                 'createdDateTime,lastModifiedDateTime,createdBy,lastModifiedBy'}
+        response = self.con.get(url, params=params)
         if not response:
             return []
 
