@@ -1353,16 +1353,27 @@ class ToDo(ApiComponent):
             else:
                 params |= query.as_params()
 
-        response = self.con.get(url, params=params or None)
-        if not response:
-            return []
+        folders = []
+        next_url = url
+        while next_url:
+            response = self.con.get(next_url, params=params or None)
+            if not response:
+                break
 
-        data = response.json()
+            data = response.json()
+            folders.extend(
+                self.folder_constructor(parent=self, **{self._cloud_data_key: x})
+                for x in data.get("value", [])
+            )
+            if limit and len(folders) >= limit:
+                return folders[:limit]
 
-        return [
-            self.folder_constructor(parent=self, **{self._cloud_data_key: x})
-            for x in data.get("value", [])
-        ]
+            # The next link already contains the query parameters
+            # (including the delta skip token), so do not resend them.
+            next_url = data.get("@odata.nextLink")
+            params = None
+
+        return folders
 
     def list_folders(self, query=None, limit=None):
         """Return a list of folders.
