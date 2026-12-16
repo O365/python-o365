@@ -8,7 +8,8 @@ from enum import Enum
 from bs4 import BeautifulSoup as bs
 from dateutil.parser import parse
 
-from .utils import ApiComponent, ImportanceLevel, TrackerSet
+from .utils import (ApiComponent, ImportanceLevel, NEXT_LINK_KEYWORD,
+                    Pagination, TrackerSet)
 
 log = logging.getLogger(__name__)
 
@@ -1340,12 +1341,16 @@ class ToDo(ApiComponent):
         """Representation of the ToDo via the Graph api as."""
         return "Microsoft To-Do"
 
-    def _list_folders_with_url(self, url, query=None, limit=None):
+    def _list_folders_with_url(
+        self, url, query=None, limit=None, batch=None, paginate=False
+    ):
         """Return a list of folders using the provided url."""
 
         params = {}
-        if limit:
-            params["$top"] = limit
+        if limit or batch:
+            params["$top"] = min(
+                batch if batch else limit, self.protocol.max_top_value
+            )
 
         if query:
             if isinstance(query, str):
@@ -1353,29 +1358,28 @@ class ToDo(ApiComponent):
             else:
                 params |= query.as_params()
 
-        folders = []
-        next_url = url
-        while next_url:
-            response = self.con.get(next_url, params=params or None)
-            if not response:
-                break
+        response = self.con.get(url, params=params or None)
+        if not response:
+            return []
 
-            data = response.json()
-            folders.extend(
-                self.folder_constructor(parent=self, **{self._cloud_data_key: x})
-                for x in data.get("value", [])
+        data = response.json()
+        folders = [
+            self.folder_constructor(parent=self, **{self._cloud_data_key: x})
+            for x in data.get("value", [])
+        ]
+        next_link = data.get(NEXT_LINK_KEYWORD, None)
+        if (paginate or batch) and next_link:
+            return Pagination(
+                parent=self,
+                data=folders,
+                constructor=self.folder_constructor,
+                next_link=next_link,
+                limit=limit,
             )
-            if limit and len(folders) >= limit:
-                return folders[:limit]
+        else:
+            return folders
 
-            # The next link already contains the query parameters
-            # (including the delta skip token), so do not resend them.
-            next_url = data.get("@odata.nextLink")
-            params = None
-
-        return folders
-
-    def list_folders(self, query=None, limit=None):
+    def list_folders(self, query=None, limit=None, batch=None):
         """Return a list of folders.
 
         To use query an order_by check the OData specification here:
@@ -1384,13 +1388,17 @@ class ToDo(ApiComponent):
         -complete.html
         :param query: the query string or object to list folders
         :param int limit: max no. of folders to get. Over 999 uses batch.
+        :param int batch: batch size, retrieves items in
+         batches allowing to retrieve more items than the limit.
         :rtype: list[Folder]
         """
         url = self.build_url(self._endpoints.get(CONST_ROOT_FOLDERS))
 
-        return self._list_folders_with_url(url, query, limit)
+        return self._list_folders_with_url(
+            url, query=query, limit=limit, batch=batch
+        )
 
-    def list_folders_delta(self, query=None, limit=None):
+    def list_folders_delta(self, query=None, paginate=False):
         """Return a list of folders using the delta endpoint.
 
         To use query an order_by check the OData specification here:
@@ -1398,12 +1406,13 @@ class ToDo(ApiComponent):
         part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions
         -complete.html
         :param query: the query string or object to list folders
-        :param int limit: max no. of folders to get. Over 999 uses batch.
+        :param paginate: a boolean to indicate if the list should
+         paginate to return everything
         :rtype: list[Folder]
         """
         url = self.build_url(self._endpoints.get(CONST_ROOT_FOLDERS_DELTA))
 
-        return self._list_folders_with_url(url, query, limit)
+        return self._list_folders_with_url(url, query=query, paginate=paginate)
 
     def new_folder(self, folder_name):
         """Create a new folder.
