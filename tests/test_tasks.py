@@ -3,7 +3,7 @@ from unittest import mock
 import pytest
 
 from O365.connection import MSGraphProtocol
-from O365.tasks import ChecklistItem, Task
+from O365.tasks import ChecklistItem, Task, ToDo
 from O365.utils import ImportanceLevel
 
 
@@ -197,3 +197,75 @@ def test_failed_task_save_retains_importance_change(task):
             data={"importance": "low"},
         )
     ] * 2
+
+
+def _folder_page(start, count, next_link=None):
+    page = {
+        "value": [
+            {"id": f"folder-{i}", "displayName": f"List {i}"}
+            for i in range(start, start + count)
+        ]
+    }
+    if next_link:
+        page["@odata.nextLink"] = next_link
+    response = mock.Mock()
+    response.json.return_value = page
+    return response
+
+
+@pytest.fixture
+def todo():
+    return ToDo(
+        con=mock.Mock(), protocol=MSGraphProtocol(timezone="UTC")
+    )
+
+
+def test_list_folders_delta_paginate_returns_all_pages(todo):
+    todo.con.get.side_effect = [
+        _folder_page(0, 47, "https://graph.example/next-1"),
+        _folder_page(47, 7, "https://graph.example/next-2"),
+        _folder_page(54, 0),
+    ]
+
+    folders = list(todo.list_folders_delta(paginate=True))
+
+    assert [folder.folder_id for folder in folders] == [
+        f"folder-{i}" for i in range(54)
+    ]
+    assert todo.con.get.call_args_list == [
+        mock.call(
+            todo.protocol.service_url + "me/todo/lists/delta", params=None
+        ),
+        mock.call("https://graph.example/next-1"),
+        mock.call("https://graph.example/next-2"),
+    ]
+
+
+def test_list_folders_delta_without_paginate_returns_first_page(todo):
+    todo.con.get.return_value = _folder_page(
+        0, 47, "https://graph.example/next-1"
+    )
+
+    folders = todo.list_folders_delta()
+
+    assert len(folders) == 47
+    todo.con.get.assert_called_once_with(
+        todo.protocol.service_url + "me/todo/lists/delta", params=None
+    )
+
+
+def test_list_folders_batch_paginates_up_to_limit(todo):
+    todo.con.get.side_effect = [
+        _folder_page(0, 2, "https://graph.example/next-1"),
+        _folder_page(2, 2, "https://graph.example/next-2"),
+        _folder_page(4, 2),
+    ]
+
+    folders = list(todo.list_folders(limit=5, batch=2))
+
+    assert [folder.folder_id for folder in folders] == [
+        f"folder-{i}" for i in range(5)
+    ]
+    todo.con.get.assert_any_call(
+        todo.protocol.service_url + "me/todo/lists", params={"$top": 2}
+    )
