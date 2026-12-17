@@ -323,6 +323,10 @@
 </li>
         <li><a href="api/utils/utils.html#O365.utils.utils.TrackerSet.__init__">(O365.utils.utils.TrackerSet method)</a>
 </li>
+        <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkHoursAndLocations.__init__">(O365.work_hours_and_locations.WorkHoursAndLocations method)</a>
+</li>
+        <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkPlanOccurrence.__init__">(O365.work_hours_and_locations.WorkPlanOccurrence method)</a>
+</li>
       </ul></li>
   </ul></td>
 </tr></table>
@@ -1036,6 +1040,8 @@
 </li>
       <li><a href="api/connection.html#O365.connection.Protocol.default_resource">default_resource (O365.connection.Protocol attribute)</a>
 </li>
+      <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkHoursAndLocations.default_work_location_types">default_work_location_types (O365.work_hours_and_locations.WorkHoursAndLocations attribute)</a>
+</li>
       <li><a href="api/message.html#O365.message.Message.delay_delivery">delay_delivery() (O365.message.Message method)</a>
 </li>
       <li><a href="api/address_book.html#O365.address_book.Contact.delete">delete() (O365.address_book.Contact method)</a>
@@ -1249,7 +1255,11 @@
       <li><a href="api/utils/token.html#O365.utils.token.CryptographyManagerType.encrypt">encrypt() (O365.utils.token.CryptographyManagerType method)</a>
 </li>
       <li><a href="api/calendar.html#O365.calendar.Event.end">end (O365.calendar.Event property)</a>
+
+      <ul>
+        <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkPlanOccurrence.end">(O365.work_hours_and_locations.WorkPlanOccurrence attribute)</a>
 </li>
+      </ul></li>
       <li><a href="api/calendar.html#O365.calendar.EventRecurrence.end_date">end_date (O365.calendar.EventRecurrence property)</a>
 
       <ul>
@@ -1834,6 +1844,8 @@
 </li>
       <li><a href="api/directory.html#O365.directory.Directory.get_users">get_users() (O365.directory.Directory method)</a>
 </li>
+      <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkHoursAndLocations.get_valid_work_location_types">get_valid_work_location_types() (O365.work_hours_and_locations.WorkHoursAndLocations method)</a>
+</li>
       <li><a href="api/onedrive.html#O365.drive.DriveItem.get_version">get_version() (O365.drive.DriveItem method)</a>
 </li>
       <li><a href="api/onedrive.html#O365.drive.DriveItem.get_versions">get_versions() (O365.drive.DriveItem method)</a>
@@ -1964,6 +1976,8 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/calendar.html#O365.calendar.Event.ical_uid">ical_uid (O365.calendar.Event attribute)</a>
 </li>
+      <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkPlanOccurrence.id">id (O365.work_hours_and_locations.WorkPlanOccurrence attribute)</a>
+</li>
       <li><a href="api/directory.html#O365.directory.User.im_addresses">im_addresses (O365.directory.User attribute)</a>
 </li>
       <li><a href="api/onedrive.html#O365.drive.Image">Image (class in O365.drive)</a>
@@ -2028,10 +2042,10 @@
 </li>
       <li><a href="api/excel.html#O365.excel.WorkBook.invoke_function">invoke_function() (O365.excel.WorkBook method)</a>
 </li>
-      <li><a href="api/calendar.html#O365.calendar.Event.is_all_day">is_all_day (O365.calendar.Event property)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/calendar.html#O365.calendar.Event.is_all_day">is_all_day (O365.calendar.Event property)</a>
+</li>
       <li><a href="api/teams.html#O365.teams.Team.is_archived">is_archived (O365.teams.Team attribute)</a>
 </li>
       <li><a href="api/account.html#O365.account.Account.is_authenticated">is_authenticated (O365.account.Account property)</a>
@@ -2237,7 +2251,11 @@
       <li><a href="api/mailbox.html#O365.mailbox.MailBox.localfailures_folder">localfailures_folder() (O365.mailbox.MailBox method)</a>
 </li>
       <li><a href="api/calendar.html#O365.calendar.Event.location">location (O365.calendar.Event property)</a>
+
+      <ul>
+        <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkPlanOccurrence.location">(O365.work_hours_and_locations.WorkPlanOccurrence attribute)</a>
 </li>
+      </ul></li>
       <li><a href="api/calendar.html#O365.calendar.Event.locations">locations (O365.calendar.Event attribute)</a>
 </li>
       <li><a href="api/utils/query.html#O365.utils.query.QueryBuilder.logical_operation">logical_operation() (O365.utils.query.QueryBuilder method)</a>
@@ -2421,6 +2439,8 @@
         <li><a href="api/utils/token.html#module-O365.utils.token">O365.utils.token</a>
 </li>
         <li><a href="api/utils/utils.html#module-O365.utils.utils">O365.utils.utils</a>
+</li>
+        <li><a href="api/work_hours_and_locations.html#module-O365.work_hours_and_locations">O365.work_hours_and_locations</a>
 </li>
       </ul></li>
       <li><a href="api/onedrive.html#O365.drive.CopyOperation.monitor_url">monitor_url (O365.drive.CopyOperation attribute)</a>
@@ -2723,6 +2743,13 @@
         <li><a href="api/utils/utils.html#module-O365.utils.utils">module</a>
 </li>
       </ul></li>
+      <li>
+    O365.work_hours_and_locations
+
+      <ul>
+        <li><a href="api/work_hours_and_locations.html#module-O365.work_hours_and_locations">module</a>
+</li>
+      </ul></li>
       <li><a href="api/connection.html#O365.connection.oauth_authentication_flow">oauth_authentication_flow() (in module O365.connection)</a>
 </li>
       <li><a href="api/connection.html#O365.connection.Connection.oauth_redirect_url">oauth_redirect_url (O365.connection.Connection attribute)</a>
@@ -2792,12 +2819,16 @@
 </li>
         <li><a href="api/teams.html#O365.teams.Team.object_id">(O365.teams.Team attribute)</a>
 </li>
+        <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkPlanOccurrence.object_id">(O365.work_hours_and_locations.WorkPlanOccurrence attribute)</a>
+</li>
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/calendar.html#O365.calendar.EventType.Occurrence">Occurrence (O365.calendar.EventType attribute)</a>
 </li>
       <li><a href="api/calendar.html#O365.calendar.EventRecurrence.occurrences">occurrences (O365.calendar.EventRecurrence property)</a>
+</li>
+      <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkHoursAndLocations.occurrences_view">occurrences_view() (O365.work_hours_and_locations.WorkHoursAndLocations method)</a>
 </li>
       <li><a href="api/address_book.html#O365.address_book.Contact.office_location">office_location (O365.address_book.Contact property)</a>
 
@@ -3087,6 +3118,8 @@
 </li>
       <li><a href="api/calendar.html#O365.calendar.Event.recurrence">recurrence (O365.calendar.Event property)</a>
 </li>
+      <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkPlanOccurrence.recurrence_id">recurrence_id (O365.work_hours_and_locations.WorkPlanOccurrence attribute)</a>
+</li>
       <li><a href="api/calendar.html#O365.calendar.EventRecurrence.recurrence_time_zone">recurrence_time_zone (O365.calendar.EventRecurrence property)</a>
 </li>
       <li><a href="api/tasks.html#O365.tasks.Range.recurrence_timezone">recurrence_timezone (O365.tasks.Range property)</a>
@@ -3135,10 +3168,10 @@
       </ul></li>
       <li><a href="api/utils/token.html#O365.utils.token.BaseTokenBackend.remove_data">remove_data() (O365.utils.token.BaseTokenBackend method)</a>
 </li>
-      <li><a href="api/utils/utils.html#O365.utils.utils.Query.remove_filter">remove_filter() (O365.utils.utils.Query method)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/utils/utils.html#O365.utils.utils.Query.remove_filter">remove_filter() (O365.utils.utils.Query method)</a>
+</li>
       <li><a href="api/excel.html#O365.excel.WorkSheet.remove_sheet_name_from_address">remove_sheet_name_from_address() (O365.excel.WorkSheet static method)</a>
 </li>
       <li><a href="api/utils/query.html#O365.utils.query.ChainFilter.render">render() (O365.utils.query.ChainFilter method)</a>
@@ -3401,10 +3434,10 @@
 </li>
       <li><a href="api/message.html#O365.message.MessageFlag.set_completed">set_completed() (O365.message.MessageFlag method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/calendar.html#O365.calendar.EventRecurrence.set_daily">set_daily() (O365.calendar.EventRecurrence method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/mailbox.html#O365.mailbox.MailBox.set_disable_reply">set_disable_reply() (O365.mailbox.MailBox method)</a>
 </li>
       <li><a href="api/message.html#O365.message.MessageFlag.set_flagged">set_flagged() (O365.message.MessageFlag method)</a>
@@ -3494,7 +3527,11 @@
       <li><a href="api/onedrive.html#O365.drive.Folder.special_folder">special_folder (O365.drive.Folder attribute)</a>
 </li>
       <li><a href="api/calendar.html#O365.calendar.Event.start">start (O365.calendar.Event property)</a>
+
+      <ul>
+        <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkPlanOccurrence.start">(O365.work_hours_and_locations.WorkPlanOccurrence attribute)</a>
 </li>
+      </ul></li>
       <li><a href="api/calendar.html#O365.calendar.EventRecurrence.start_date">start_date (O365.calendar.EventRecurrence property)</a>
 
       <ul>
@@ -3630,6 +3667,8 @@
       <li><a href="api/tasks.html#O365.tasks.WeekIndex.THIRD">THIRD (O365.tasks.WeekIndex attribute)</a>
 </li>
       <li><a href="api/onedrive.html#O365.drive.DriveItem.thumbnails">thumbnails (O365.drive.DriveItem attribute)</a>
+</li>
+      <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkPlanOccurrence.time_zone">time_zone (O365.work_hours_and_locations.WorkPlanOccurrence attribute)</a>
 </li>
       <li><a href="api/connection.html#O365.connection.Connection.timeout">timeout (O365.connection.Connection attribute)</a>
 </li>
@@ -3837,6 +3876,8 @@
 <h2 id="V">V</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkPlanOccurrence.valid_work_location_types">valid_work_location_types (O365.work_hours_and_locations.WorkPlanOccurrence attribute)</a>
+</li>
       <li><a href="api/excel.html#O365.excel.NamedRange.value">value (O365.excel.NamedRange attribute)</a>
 </li>
       <li><a href="api/excel.html#O365.excel.Range.value_types">value_types (O365.excel.Range attribute)</a>
@@ -3893,11 +3934,17 @@
       </ul></li>
       <li><a href="api/tasks.html#O365.tasks.WeekIndex">WeekIndex (class in O365.tasks)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/tasks.html#O365.tasks.RecurrencePatternType.WEEKLY">WEEKLY (O365.tasks.RecurrencePatternType attribute)</a>
 </li>
       <li><a href="api/onedrive.html#O365.drive.Image.width">width (O365.drive.Image attribute)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkPlanOccurrence.windows_time_zone_fallbacks">windows_time_zone_fallbacks (O365.work_hours_and_locations.WorkPlanOccurrence attribute)</a>
+</li>
+      <li><a href="api/account.html#O365.account.Account.work_hours_and_locations">work_hours_and_locations() (O365.account.Account method)</a>
+</li>
+      <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkPlanOccurrence.work_location_type">work_location_type (O365.work_hours_and_locations.WorkPlanOccurrence attribute)</a>
 </li>
       <li><a href="api/excel.html#O365.excel.WorkBook">WorkBook (class in O365.excel)</a>
 </li>
@@ -3907,9 +3954,13 @@
 </li>
       <li><a href="api/excel.html#O365.excel.WorkbookSession">WorkbookSession (class in O365.excel)</a>
 </li>
+      <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkHoursAndLocations">WorkHoursAndLocations (class in O365.work_hours_and_locations)</a>
+</li>
       <li><a href="api/calendar.html#O365.calendar.EventShowAs.WorkingElsewhere">WorkingElsewhere (O365.calendar.EventShowAs attribute)</a>
 </li>
       <li><a href="api/mailbox.html#O365.mailbox.MailboxSettings.workinghours">workinghours (O365.mailbox.MailboxSettings attribute)</a>
+</li>
+      <li><a href="api/work_hours_and_locations.html#O365.work_hours_and_locations.WorkPlanOccurrence">WorkPlanOccurrence (class in O365.work_hours_and_locations)</a>
 </li>
       <li><a href="api/excel.html#O365.excel.WorkSheet">WorkSheet (class in O365.excel)</a>
 </li>

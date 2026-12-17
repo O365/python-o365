@@ -1,0 +1,304 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Work Hours and Locations &mdash; O365  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Utils" href="utils.html" />
+    <link rel="prev" title="Teams" href="teams.html" />
+    <link href="../_static/css/style.css" rel="stylesheet" type="text/css">
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html">
+            
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage.html">Detailed Usage</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">O365 API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="account.html">Account</a></li>
+<li class="toctree-l2"><a class="reference internal" href="address_book.html">Address Book</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calendar.html">Calendar</a></li>
+<li class="toctree-l2"><a class="reference internal" href="category.html">Category</a></li>
+<li class="toctree-l2"><a class="reference internal" href="connection.html">Connection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="directory.html">Directory</a></li>
+<li class="toctree-l2"><a class="reference internal" href="excel.html">Excel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group.html">Group</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mailbox.html">Mailbox</a></li>
+<li class="toctree-l2"><a class="reference internal" href="message.html">Message</a></li>
+<li class="toctree-l2"><a class="reference internal" href="onedrive.html">One Drive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="planner.html">Planner</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sharepoint.html">Sharepoint</a></li>
+<li class="toctree-l2"><a class="reference internal" href="subscriptions.html">Subscriptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tasks.html">Tasks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="teams.html">Teams</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Work Hours and Locations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#O365.work_hours_and_locations.WorkHoursAndLocations"><code class="docutils literal notranslate"><span class="pre">WorkHoursAndLocations</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkHoursAndLocations.__init__"><code class="docutils literal notranslate"><span class="pre">WorkHoursAndLocations.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkHoursAndLocations.get_valid_work_location_types"><code class="docutils literal notranslate"><span class="pre">WorkHoursAndLocations.get_valid_work_location_types()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkHoursAndLocations.occurrences_view"><code class="docutils literal notranslate"><span class="pre">WorkHoursAndLocations.occurrences_view()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkHoursAndLocations.default_work_location_types"><code class="docutils literal notranslate"><span class="pre">WorkHoursAndLocations.default_work_location_types</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#O365.work_hours_and_locations.WorkPlanOccurrence"><code class="docutils literal notranslate"><span class="pre">WorkPlanOccurrence</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkPlanOccurrence.__init__"><code class="docutils literal notranslate"><span class="pre">WorkPlanOccurrence.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkPlanOccurrence.end"><code class="docutils literal notranslate"><span class="pre">WorkPlanOccurrence.end</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkPlanOccurrence.id"><code class="docutils literal notranslate"><span class="pre">WorkPlanOccurrence.id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkPlanOccurrence.location"><code class="docutils literal notranslate"><span class="pre">WorkPlanOccurrence.location</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkPlanOccurrence.object_id"><code class="docutils literal notranslate"><span class="pre">WorkPlanOccurrence.object_id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkPlanOccurrence.recurrence_id"><code class="docutils literal notranslate"><span class="pre">WorkPlanOccurrence.recurrence_id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkPlanOccurrence.start"><code class="docutils literal notranslate"><span class="pre">WorkPlanOccurrence.start</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkPlanOccurrence.time_zone"><code class="docutils literal notranslate"><span class="pre">WorkPlanOccurrence.time_zone</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkPlanOccurrence.valid_work_location_types"><code class="docutils literal notranslate"><span class="pre">WorkPlanOccurrence.valid_work_location_types</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkPlanOccurrence.windows_time_zone_fallbacks"><code class="docutils literal notranslate"><span class="pre">WorkPlanOccurrence.windows_time_zone_fallbacks</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#O365.work_hours_and_locations.WorkPlanOccurrence.work_location_type"><code class="docutils literal notranslate"><span class="pre">WorkPlanOccurrence.work_location_type</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html">Utils</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">O365</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../api.html">O365 API</a></li>
+      <li class="breadcrumb-item active">Work Hours and Locations</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/work_hours_and_locations.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul><div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Sequential page navigation">
+        <a href="teams.html" class="btn btn-neutral float-left" title="Teams" accesskey="p"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="utils.html" class="btn btn-neutral float-right" title="Utils" accesskey="n">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="work-hours-and-locations">
+<h1>Work Hours and Locations<a class="headerlink" href="#work-hours-and-locations" title="Link to this heading"></a></h1>
+<dl class="py class" id="module-O365.work_hours_and_locations">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkHoursAndLocations">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">O365.work_hours_and_locations.</span></span><span class="sig-name descname"><span class="pre">WorkHoursAndLocations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">con</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/O365/work_hours_and_locations.html#WorkHoursAndLocations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#O365.work_hours_and_locations.WorkHoursAndLocations" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="utils/utils.html#O365.utils.utils.ApiComponent" title="O365.utils.utils.ApiComponent"><code class="xref py py-class docutils literal notranslate"><span class="pre">ApiComponent</span></code></a></p>
+<p>Read work-hours and location occurrences from Microsoft Graph.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkHoursAndLocations.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">con</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/O365/work_hours_and_locations.html#WorkHoursAndLocations.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#O365.work_hours_and_locations.WorkHoursAndLocations.__init__" title="Link to this definition"></a></dt>
+<dd><p>Object to retrieve work-hours and location occurrences</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>parent</strong> (<a class="reference internal" href="account.html#O365.account.Account" title="O365.account.Account"><em>Account</em></a>) – parent object</p></li>
+<li><p><strong>con</strong> (<a class="reference internal" href="connection.html#O365.connection.Connection" title="O365.connection.Connection"><em>Connection</em></a>) – connection to use if no parent specified</p></li>
+<li><p><strong>protocol</strong> (<a class="reference internal" href="connection.html#O365.connection.Protocol" title="O365.connection.Protocol"><em>Protocol</em></a>) – protocol to use if no parent specified
+(kwargs)</p></li>
+<li><p><strong>main_resource</strong> (<em>str</em>) – use this resource instead of parent resource
+(kwargs)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkHoursAndLocations.get_valid_work_location_types">
+<span class="sig-name descname"><span class="pre">get_valid_work_location_types</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">force_refresh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/O365/work_hours_and_locations.html#WorkHoursAndLocations.get_valid_work_location_types"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#O365.work_hours_and_locations.WorkHoursAndLocations.get_valid_work_location_types" title="Link to this definition"></a></dt>
+<dd><p>Return valid workLocationType values from Graph metadata.</p>
+<p>Falls back to known Graph enum defaults when metadata is unavailable.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkHoursAndLocations.occurrences_view">
+<span class="sig-name descname"><span class="pre">occurrences_view</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">start_datetime</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_datetime</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">user</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">top</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">select</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_valid_values</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/O365/work_hours_and_locations.html#WorkHoursAndLocations.occurrences_view"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#O365.work_hours_and_locations.WorkHoursAndLocations.occurrences_view" title="Link to this definition"></a></dt>
+<dd><p>Return work plan occurrences in a datetime range.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>start_datetime</strong> (<em>datetime</em>) – range start datetime</p></li>
+<li><p><strong>end_datetime</strong> (<em>datetime</em>) – range end datetime</p></li>
+<li><p><strong>user</strong> (<em>str</em>) – optional user id/upn, defaults to /me when omitted</p></li>
+<li><p><strong>top</strong> (<em>int</em>) – optional OData $top</p></li>
+<li><p><strong>select</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) – optional OData $select fields</p></li>
+<li><p><strong>include_valid_values</strong> (<em>bool</em>) – include valid workLocationType values on each item</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[<a class="reference internal" href="#O365.work_hours_and_locations.WorkPlanOccurrence" title="O365.work_hours_and_locations.WorkPlanOccurrence">WorkPlanOccurrence</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkHoursAndLocations.default_work_location_types">
+<span class="sig-name descname"><span class="pre">default_work_location_types</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('unspecified',</span> <span class="pre">'office',</span> <span class="pre">'remote',</span> <span class="pre">'timeOff',</span> <span class="pre">'unknownFutureValue')</span></span><a class="headerlink" href="#O365.work_hours_and_locations.WorkHoursAndLocations.default_work_location_types" title="Link to this definition"></a></dt>
+<dd><p>Fallback workLocationType values used when Graph metadata is unavailable. <div style="line-height: 0; padding: 0; margin: 0"></div><div style="line-height: 0; padding: 0; margin: 0"></div>&nbsp;&nbsp; <strong>Type:</strong> tuple[str]</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkPlanOccurrence">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">O365.work_hours_and_locations.</span></span><span class="sig-name descname"><span class="pre">WorkPlanOccurrence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">con</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/O365/work_hours_and_locations.html#WorkPlanOccurrence"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#O365.work_hours_and_locations.WorkPlanOccurrence" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="utils/utils.html#O365.utils.utils.ApiComponent" title="O365.utils.utils.ApiComponent"><code class="xref py py-class docutils literal notranslate"><span class="pre">ApiComponent</span></code></a></p>
+<p>A work-hours and location occurrence returned by Microsoft Graph.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkPlanOccurrence.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">con</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/O365/work_hours_and_locations.html#WorkPlanOccurrence.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#O365.work_hours_and_locations.WorkPlanOccurrence.__init__" title="Link to this definition"></a></dt>
+<dd><p>A work-hours and location occurrence</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>parent</strong> (<a class="reference internal" href="account.html#O365.account.Account" title="O365.account.Account"><em>Account</em></a>) – parent object</p></li>
+<li><p><strong>con</strong> (<a class="reference internal" href="connection.html#O365.connection.Connection" title="O365.connection.Connection"><em>Connection</em></a>) – connection to use if no parent specified</p></li>
+<li><p><strong>protocol</strong> (<a class="reference internal" href="connection.html#O365.connection.Protocol" title="O365.connection.Protocol"><em>Protocol</em></a>) – protocol to use if no parent specified
+(kwargs)</p></li>
+<li><p><strong>main_resource</strong> (<em>str</em>) – use this resource instead of parent resource
+(kwargs)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkPlanOccurrence.end">
+<span class="sig-name descname"><span class="pre">end</span></span><a class="headerlink" href="#O365.work_hours_and_locations.WorkPlanOccurrence.end" title="Link to this definition"></a></dt>
+<dd><p>End of the occurrence, in the protocol time zone. <div style="line-height: 0; padding: 0; margin: 0"></div><div style="line-height: 0; padding: 0; margin: 0"></div>&nbsp;&nbsp; <strong>Type:</strong> datetime</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkPlanOccurrence.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#O365.work_hours_and_locations.WorkPlanOccurrence.id" title="Link to this definition"></a></dt>
+<dd><p>Alias of object_id. <div style="line-height: 0; padding: 0; margin: 0"></div><div style="line-height: 0; padding: 0; margin: 0"></div>&nbsp;&nbsp; <strong>Type:</strong> str</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkPlanOccurrence.location">
+<span class="sig-name descname"><span class="pre">location</span></span><a class="headerlink" href="#O365.work_hours_and_locations.WorkPlanOccurrence.location" title="Link to this definition"></a></dt>
+<dd><p>The location details of the occurrence. <div style="line-height: 0; padding: 0; margin: 0"></div><div style="line-height: 0; padding: 0; margin: 0"></div>&nbsp;&nbsp; <strong>Type:</strong> dict</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkPlanOccurrence.object_id">
+<span class="sig-name descname"><span class="pre">object_id</span></span><a class="headerlink" href="#O365.work_hours_and_locations.WorkPlanOccurrence.object_id" title="Link to this definition"></a></dt>
+<dd><p>The unique id of the occurrence. <div style="line-height: 0; padding: 0; margin: 0"></div><div style="line-height: 0; padding: 0; margin: 0"></div>&nbsp;&nbsp; <strong>Type:</strong> str</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkPlanOccurrence.recurrence_id">
+<span class="sig-name descname"><span class="pre">recurrence_id</span></span><a class="headerlink" href="#O365.work_hours_and_locations.WorkPlanOccurrence.recurrence_id" title="Link to this definition"></a></dt>
+<dd><p>The id of the recurrence this occurrence belongs to. <div style="line-height: 0; padding: 0; margin: 0"></div><div style="line-height: 0; padding: 0; margin: 0"></div>&nbsp;&nbsp; <strong>Type:</strong> str</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkPlanOccurrence.start">
+<span class="sig-name descname"><span class="pre">start</span></span><a class="headerlink" href="#O365.work_hours_and_locations.WorkPlanOccurrence.start" title="Link to this definition"></a></dt>
+<dd><p>Start of the occurrence, in the protocol time zone. <div style="line-height: 0; padding: 0; margin: 0"></div><div style="line-height: 0; padding: 0; margin: 0"></div>&nbsp;&nbsp; <strong>Type:</strong> datetime</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkPlanOccurrence.time_zone">
+<span class="sig-name descname"><span class="pre">time_zone</span></span><a class="headerlink" href="#O365.work_hours_and_locations.WorkPlanOccurrence.time_zone" title="Link to this definition"></a></dt>
+<dd><p>The time zone of the occurrence. <div style="line-height: 0; padding: 0; margin: 0"></div><div style="line-height: 0; padding: 0; margin: 0"></div>&nbsp;&nbsp; <strong>Type:</strong> str</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkPlanOccurrence.valid_work_location_types">
+<span class="sig-name descname"><span class="pre">valid_work_location_types</span></span><a class="headerlink" href="#O365.work_hours_and_locations.WorkPlanOccurrence.valid_work_location_types" title="Link to this definition"></a></dt>
+<dd><p>Valid workLocationType values; populated when include_valid_values is requested. <div style="line-height: 0; padding: 0; margin: 0"></div><div style="line-height: 0; padding: 0; margin: 0"></div>&nbsp;&nbsp; <strong>Type:</strong> list[str]</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkPlanOccurrence.windows_time_zone_fallbacks">
+<span class="sig-name descname"><span class="pre">windows_time_zone_fallbacks</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'Pacific</span> <span class="pre">Standard</span> <span class="pre">Time':</span> <span class="pre">'America/Los_Angeles'}</span></span><a class="headerlink" href="#O365.work_hours_and_locations.WorkPlanOccurrence.windows_time_zone_fallbacks" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="O365.work_hours_and_locations.WorkPlanOccurrence.work_location_type">
+<span class="sig-name descname"><span class="pre">work_location_type</span></span><a class="headerlink" href="#O365.work_hours_and_locations.WorkPlanOccurrence.work_location_type" title="Link to this definition"></a></dt>
+<dd><p>The work location type, e.g. office, remote, timeOff. <div style="line-height: 0; padding: 0; margin: 0"></div><div style="line-height: 0; padding: 0; margin: 0"></div>&nbsp;&nbsp; <strong>Type:</strong> str</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="teams.html" class="btn btn-neutral float-left" title="Teams" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="utils.html" class="btn btn-neutral float-right" title="Utils" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, alejcas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
