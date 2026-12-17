@@ -356,3 +356,47 @@ def test_get_checklist_items_batch_returns_all_pages(task):
         + "me/todo/lists/folder/tasks/task/checklistItems",
         params={"$top": 2},
     )
+
+
+
+def test_get_tasks_failed_response_returns_empty(folder):
+    folder.con.get.return_value = False
+
+    assert list(folder.get_tasks(batch=2)) == []
+
+
+def test_get_checklist_items_failed_response_returns_empty(task):
+    task.con.get.return_value = False
+
+    assert list(task.get_checklist_items(batch=2)) == []
+
+
+def test_get_tasks_batch_without_next_link_single_page(folder):
+    folder.con.get.return_value = _task_page(0, 2)
+
+    tasks = list(folder.get_tasks(batch=2))
+
+    assert [task.task_id for task in tasks] == ["task-0", "task-1"]
+    folder.con.get.assert_called_once()
+
+
+def test_get_tasks_empty_final_page(folder):
+    folder.con.get.side_effect = [
+        _task_page(0, 2, "https://graph.example/next-1"),
+        _task_page(2, 0),
+    ]
+
+    tasks = list(folder.get_tasks(batch=2))
+
+    assert [task.task_id for task in tasks] == ["task-0", "task-1"]
+
+
+def test_get_checklist_items_empty_final_page(task):
+    task.con.get.side_effect = [
+        _checklist_page(0, 2, "https://graph.example/next-1"),
+        _checklist_page(2, 0),
+    ]
+
+    items = list(task.get_checklist_items(batch=2))
+
+    assert [item.item_id for item in items] == ["item-0", "item-1"]
