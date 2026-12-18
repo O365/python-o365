@@ -49,21 +49,21 @@ For example:
 
 .. code-block:: python
 
+    from datetime import datetime, timezone
+
     builder = mailbox.new_query()  # you can use the shorthand: mailbox.q()
+    query = builder.chain_or(
+        builder.contains('subject', 'george best'),
+        builder.startswith('subject', 'quotes'),
+        group=True,
+    )
+    # Apply the date filter to both subject matches. MS Graph uses createdDateTime.
+    since = datetime(2018, 3, 21, tzinfo=timezone.utc)
+    query = query & builder.greater('created_date_time', since)
 
-    query = builder.chain_or(builder.contains('subject', 'george best'), builder.startswith('subject', 'quotes')
+    print(query.as_params()['$filter'])
+    # (contains(subject, 'george best') or startswith(subject, 'quotes')) and createdDateTime gt 2018-03-21T00:00:00+00:00
 
-    # 'created_date_time' will automatically be converted to the protocol casing.
-    # For example when using MS Graph this will become 'createdDateTime'.
-
-    query = query & builder.greater('created_date_time', datetime(2018, 3, 21))
-
-    print(query)
-
-    # contains(subject, 'george best') or startswith(subject, 'quotes') and createdDateTime gt '2018-03-21T00:00:00Z'
-    # note you can pass naive datetimes and those will be converted to you local timezone and then send to the api as UTC in iso8601 format
-
-    # To use Query objetcs just pass it to the query parameter:
     filtered_messages = mailbox.get_messages(query=query)
 
 You can also specify specific data to be retrieved with "select":
