@@ -154,10 +154,10 @@ Creating a draft message is as easy as this:
 .. code-block:: python
     
     builder = mailbox.new_query()
-    query = builder.chain_or(builder.contains('subject', 'george best'), builder.startswith('subject', 'quotes')  # see Query object in Utils
+    query = builder.chain_or(builder.contains('subject', 'george best'), builder.startswith('subject', 'quotes'))  # see Query object in Utils
     messages = mailbox.get_messages(limit=25, query=query)
 
-    message = messages[0]  # get the first one
+    message = next(iter(messages))  # assuming at least one match
 
     message.mark_as_read()
     reply_msg = message.reply()
