@@ -8,8 +8,7 @@ from enum import Enum
 from bs4 import BeautifulSoup as bs
 from dateutil.parser import parse
 
-from .utils import (ApiComponent, ImportanceLevel, NEXT_LINK_KEYWORD,
-                    Pagination, TrackerSet)
+from .utils import NEXT_LINK_KEYWORD, ApiComponent, ImportanceLevel, Pagination, TrackerSet
 
 log = logging.getLogger(__name__)
 
@@ -1369,7 +1368,7 @@ class ToDo(ApiComponent):
         ]
         next_link = data.get(NEXT_LINK_KEYWORD, None)
         if (paginate or batch) and next_link:
-            return Pagination(
+            return Pagination( 
                 parent=self,
                 data=folders,
                 constructor=self.folder_constructor,
@@ -1389,7 +1388,7 @@ class ToDo(ApiComponent):
         :param query: the query string or object to list folders
         :param int limit: max no. of folders to get. Over 999 uses batch.
         :param int batch: batch size, retrieves items in
-         batches allowing to retrieve more items than the limit.
+        batches allowing to retrieve more items than the limit.
         :rtype: list[Folder]
         """
         url = self.build_url(self._endpoints.get(CONST_ROOT_FOLDERS))
@@ -1407,7 +1406,7 @@ class ToDo(ApiComponent):
         -complete.html
         :param query: the query string or object to list folders
         :param paginate: a boolean to indicate if the list should
-         paginate to return everything
+        paginate to return everything
         :rtype: list[Folder]
         """
         url = self.build_url(self._endpoints.get(CONST_ROOT_FOLDERS_DELTA))
@@ -1463,7 +1462,7 @@ class ToDo(ApiComponent):
                 else None
             )
 
-        query = self.new_query("displayName").equals(folder_name)
+        query = self.new_query().equals("displayName", folder_name)
         folders = self.list_folders(query=query)
         return folders[0]
 
