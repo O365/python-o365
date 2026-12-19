@@ -1462,7 +1462,7 @@ class ToDo(ApiComponent):
                 else None
             )
 
-        query = self.new_query("displayName").equals(folder_name)
+        query = self.new_query().equals("displayName", folder_name)
         folders = self.list_folders(query=query)
         return folders[0]
 
