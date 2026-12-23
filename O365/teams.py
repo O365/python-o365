@@ -861,7 +861,7 @@ class Teams(ApiComponent):
             "sessionId": session_id,
             "availability": availability.value,
             "activity": activity.value,
-            "expirationDutaion": expiration_duration,
+            "expirationDuration": expiration_duration,
         }
 
         response = self.con.post(url, data=data)
@@ -887,7 +887,7 @@ class Teams(ApiComponent):
         data = {
             "availability": availability.value,
             "activity": activity.value,
-            "expirationDutaion": expiration_duration,
+            "expirationDuration": expiration_duration,
         }
 
         response = self.con.post(url, data=data)
