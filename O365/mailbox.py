@@ -9,6 +9,7 @@ from .utils import (
     OutlookWellKnowFolderNames,
     Pagination,
 )
+from .utils.attachment import parse_download_attachments_mode
 
 log = logging.getLogger(__name__)
 
@@ -403,10 +404,13 @@ class Folder(ApiComponent):
         :param query: applies a filter to the request such as
          "displayName eq 'HelloFolder'"
         :type query: Query or str
-        :param bool download_attachments: whether or not to download attachments
+        :param download_attachments: whether or not to download attachments
+         (``False``, ``True``, or ``'metadata'``)
+        :type download_attachments: bool or str
         :return: one Message
         :rtype: Message or None
         """
+        parse_download_attachments_mode(download_attachments)
 
         if object_id is None and query is None:
             raise ValueError("Must provide object id or query.")
@@ -457,10 +461,13 @@ class Folder(ApiComponent):
         :type order_by: Query or str
         :param int batch: batch size, retrieves items in
          batches allowing to retrieve more items than the limit.
-        :param bool download_attachments: whether or not to download attachments
+        :param download_attachments: whether or not to download attachments
+         (``False``, ``True``, or ``'metadata'``)
+        :type download_attachments: bool or str
         :return: list of messages
         :rtype: list[Message] or Pagination
         """
+        parse_download_attachments_mode(download_attachments)
 
         if self.root:
             url = self.build_url(self._endpoints.get("root_messages"))

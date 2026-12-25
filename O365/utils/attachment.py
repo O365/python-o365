@@ -3,12 +3,40 @@ import logging
 from io import BytesIO
 from pathlib import Path
 
-from .utils import ApiComponent
+from .utils import ApiComponent, NEXT_LINK_KEYWORD
 
 log = logging.getLogger(__name__)
 
 UPLOAD_SIZE_LIMIT_SIMPLE = 1024 * 1024 * 3  # 3 MB
 DEFAULT_UPLOAD_CHUNK_SIZE = 1024 * 1024 * 3
+DOWNLOAD_ATTACHMENTS_METADATA = 'metadata'
+
+
+def parse_download_attachments_mode(download_attachments):
+    """Validate and normalize the ``download_attachments`` option.
+
+    :param download_attachments: ``False``/``None`` to skip downloading,
+     ``True`` to download full attachments with content, or ``'metadata'`` to
+     fetch attachment metadata only.
+    :return: ``None`` to skip, ``False`` for full download
+     (``metadata_only=False``), or ``True`` for metadata-only download
+     (``metadata_only=True``).
+    :rtype: bool or None
+    :raises ValueError: if ``download_attachments`` is not a bool, None, or
+     ``'metadata'``.
+    """
+    if download_attachments is None or download_attachments is False:
+        return None
+    if download_attachments is True:
+        return False
+    if download_attachments == DOWNLOAD_ATTACHMENTS_METADATA:
+        return True
+    raise ValueError(
+        "Invalid 'download_attachments' value {!r}. "
+        "Expected False, True, or {!r}.".format(
+            download_attachments, DOWNLOAD_ATTACHMENTS_METADATA
+        )
+    )
 
 
 class AttachableMixin:
@@ -105,6 +133,7 @@ class BaseAttachment(ApiComponent):
                           getattr(parent, 'main_resource', None))
 
         super().__init__(**kwargs)
+        self._parent = parent
         #: The attachment's file name. |br| **Type:** str
         self.name = None
         #: The attachment's type. Default 'file' |br| **Type:** str
@@ -113,6 +142,8 @@ class BaseAttachment(ApiComponent):
         self.attachment_id = None
         #: The attachment's content id Default 'file'. |br| **Type:** str
         self.content_id = None
+        #: The attachment's MIME content type. |br| **Type:** str
+        self.content_type = None
         #: true if the attachment is an inline attachment; otherwise, false. |br| **Type:** bool
         self.is_inline = False
         #: Path to the attachment if on disk |br| **Type:** Path
@@ -130,22 +161,15 @@ class BaseAttachment(ApiComponent):
                 if self._cloud_data_key in attachment:
                     # data from the cloud
                     attachment = attachment.get(self._cloud_data_key)
-                    self.attachment_id = attachment.get(self._cc('id'), None)
-                    self.content_id = attachment.get(self._cc('contentId'), None)
-                    self.is_inline = attachment.get(self._cc('IsInline'), False)
-                    self.name = attachment.get(self._cc('name'), None)
-                    self.content = attachment.get(self._cc('contentBytes'),
-                                                  None)
-                    self.attachment_type = 'item' if 'item' in attachment.get(
-                        '@odata.type', '').lower() else 'file'
+                    self._update_from_cloud_data(attachment)
                     self.on_disk = False
-                    self.size = attachment.get(self._cc('size'), None)
                 else:
                     file_path = attachment.get('path', attachment.get('name'))
                     if file_path is None:
                         raise ValueError('Must provide a valid "path" or '
                                          '"name" for the attachment')
                     self.content = attachment.get('content')
+                    self.content_type = attachment.get('content_type')
                     self.on_disk = attachment.get('on_disk')
                     self.attachment_id = attachment.get('attachment_id')
                     self.attachment = Path(file_path) if self.on_disk else None
@@ -211,6 +235,96 @@ class BaseAttachment(ApiComponent):
 
         return data
 
+    def _update_from_cloud_data(self, data):
+        """Update attributes from a cloud API attachment dictionary without
+        clearing already-loaded fields that are absent from partial responses.
+        """
+        cc = self._cc
+        if cc('id') in data:
+            self.attachment_id = data.get(cc('id'))
+        content_id = data.get(cc('contentId'))
+        if content_id is not None:
+            self.content_id = content_id
+        if cc('isInline') in data:
+            self.is_inline = bool(data.get(cc('isInline')))
+        if cc('name') in data:
+            self.name = data.get(cc('name'))
+        if cc('contentType') in data:
+            self.content_type = data.get(cc('contentType'))
+        content_bytes = data.get(cc('contentBytes'))
+        if content_bytes is not None:
+            self.content = content_bytes
+        if '@odata.type' in data:
+            odata_type = data.get('@odata.type') or ''
+            self.attachment_type = 'item' if 'item' in odata_type.lower() else 'file'
+        if cc('size') in data:
+            self.size = data.get(cc('size'))
+
+    def download_content(self, force=False):
+        """Download this file attachment's content from the cloud on demand.
+
+        Useful when attachments were initially retrieved with
+        ``download_attachments(metadata_only=True)`` or
+        ``download_attachments='metadata'``. Only file attachments return
+        ``contentBytes``; item and reference attachments return ``False`` (use
+        ``MessageAttachments.get_mime_content`` or ``get_eml_as_object`` for
+        item attachments).
+
+        :param bool force: if True, re-download content even if it is already
+         loaded in memory
+        :return: True if content is loaded/downloaded, False otherwise
+        :rtype: bool
+        """
+        if (
+            not isinstance(self._parent, BaseAttachments)
+            or getattr(self._parent, '_parent', None) is None
+        ):
+            raise RuntimeError(
+                'Cannot download content for an attachment without a parent collection'
+            )
+        if not self.on_cloud:
+            raise RuntimeError(
+                'Cannot download content for an unsaved attachment'
+            )
+        if not self.attachment_id:
+            raise RuntimeError(
+                'Cannot download content for an attachment without an attachment_id'
+            )
+        parent_obj = self._parent._parent
+        if not parent_obj.object_id:
+            raise RuntimeError(
+                'Attempted to download attachment content of an unsaved {}'.format(
+                    parent_obj.__class__.__name__
+                )
+            )
+
+        if self.content is not None and not force:
+            return True
+
+        url = self._parent.build_url(
+            self._parent._endpoints.get('attachment').format(
+                id=parent_obj.object_id,
+                ida=self.attachment_id,
+            )
+        )
+        response = parent_obj.con.get(url)
+        if not response:
+            return False
+
+        data = response.json()
+        if not isinstance(data, dict):
+            return False
+
+        content_bytes = data.get(self._cc('contentBytes'))
+        self._update_from_cloud_data(data)
+        if content_bytes is None:
+            log.debug(
+                'Attachment %s response did not contain contentBytes',
+                self.attachment_id,
+            )
+            return False
+        return True
+
     def save(self, location=None, custom_name=None):
         """  Save the attachment locally to disk
 
@@ -219,7 +333,7 @@ class BaseAttachment(ApiComponent):
         :return: Success / Failure
         :rtype: bool
         """
-        if not self.content:
+        if self.content is None or not isinstance(self.content, (str, bytes)):
             return False
 
         location = Path(location or '')
@@ -302,6 +416,7 @@ class BaseAttachments(ApiComponent):
         'attachment': '/messages/{id}/attachments/{ida}'
     }
     _attachment_constructor = BaseAttachment  #: :meta private:
+    _METADATA_SELECT_FIELDS = ('id', 'name', 'contentType', 'size', 'isInline')
 
     def __init__(self, parent, attachments=None):
         """ Attachments must be a list of path strings or dictionary elements
@@ -440,10 +555,49 @@ class BaseAttachments(ApiComponent):
         self._update_parent_attachments()
         self._track_changes()
 
-    def download_attachments(self):
+    def _merge_cloud_attachments(self, attachments):
+        """Merge cloud attachment dicts into this collection without
+        duplicating existing cloud attachments (or duplicate IDs within the
+        same response). Previously loaded cloud attachments are updated in
+        place and are not pruned.
+        """
+        existing_by_id = {
+            att.attachment_id: att
+            for att in self.__attachments
+            if att.on_cloud and att.attachment_id is not None
+        }
+        new_attachments = []
+        id_key = self._cc('id')
+        for cloud_att in attachments:
+            att_id = cloud_att.get(id_key)
+            if att_id is not None and att_id in existing_by_id:
+                existing_by_id[att_id]._update_from_cloud_data(cloud_att)
+            else:
+                att = self._attachment_constructor(
+                    {self._cloud_data_key: cloud_att},
+                    parent=self,
+                    on_cloud=True,
+                )
+                new_attachments.append(att)
+                if att.attachment_id is not None:
+                    existing_by_id[att.attachment_id] = att
+        if new_attachments:
+            self.__attachments.extend(new_attachments)
+            self._update_parent_attachments()
+            self._track_changes()
+
+    def download_attachments(self, metadata_only=False):
         """ Downloads this message attachments into memory.
         Need a call to 'attachment.save' to save them on disk.
 
+        Existing cloud attachments matching by ``attachment_id`` are updated in
+        place without duplicating or pruning previously loaded entries.
+
+        :param bool metadata_only: if True, retrieve only base attachment
+         metadata (id, name, contentType, size, isInline) without downloading
+         contentBytes; ``content`` and ``content_id`` remain ``None`` until
+         ``attachment.download_content()`` or a full ``download_attachments()``
+         is called.
         :return: Success / Failure
         :rtype: bool
         """
@@ -461,21 +615,38 @@ class BaseAttachments(ApiComponent):
         url = self.build_url(self._endpoints.get('attachments').format(
             id=self._parent.object_id))
 
-        response = self._parent.con.get(url)
+        if metadata_only:
+            select_fields = ','.join(
+                self._cc(field) for field in self._METADATA_SELECT_FIELDS
+            )
+            response = self._parent.con.get(url, params={'$select': select_fields})
+        else:
+            response = self._parent.con.get(url)
         if not response:
             return False
 
-        attachments = response.json().get('value', [])
+        data = response.json()
+        attachments = list(data.get('value', []))
+        next_link = data.get(NEXT_LINK_KEYWORD)
+        seen_links = set()
+        while next_link and next_link not in seen_links:
+            seen_links.add(next_link)
+            next_response = self._parent.con.get(next_link)
+            if not next_response:
+                return False
+            next_data = next_response.json()
+            attachments.extend(next_data.get('value', []))
+            next_link = next_data.get(NEXT_LINK_KEYWORD)
 
         # Everything received from cloud must be passed as self._cloud_data_key
         self.untrack = True
-        self.add({self._cloud_data_key: attachments})
-        self.untrack = False
+        try:
+            self._merge_cloud_attachments(attachments)
+        finally:
+            self.untrack = False
 
         # TODO: when it's a item attachment the attachment itself
         #  is not downloaded. We must download it...
-        # TODO: idea: retrieve the attachments ids' only with
-        #  select and then download one by one.
         return True
 
     def _update_attachments_to_cloud(self, chunk_size=None):
