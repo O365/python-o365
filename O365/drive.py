@@ -1,4 +1,5 @@
 import logging
+import re
 import warnings
 from pathlib import Path
 from time import sleep
@@ -31,6 +32,17 @@ ALLOWED_PDF_EXTENSIONS = {".csv", ".doc", ".docx", ".odp", ".ods", ".odt",
                           ".pot", ".potm", ".potx",
                           ".pps", ".ppsx", ".ppsxm", ".ppt", ".pptm", ".pptx",
                           ".rtf", ".xls", ".xlsx"}
+
+
+def _quote_url_text(text):
+    """ Percent-encodes a path or a search text so it can be part of a url.
+    Without this a '#' would cut the url.
+    Text that is already percent-encoded (e.g. '%20') is not encoded again.
+
+    :param str text: the path or text to encode
+    :rtype: str
+    """
+    return quote(re.sub(r'%(?![0-9A-Fa-f]{2})', '%25', text), safe='/%')
 
 
 class DownloadableMixin:
@@ -1285,7 +1297,7 @@ class Folder(DriveItem):
 
         url = self.build_url(
             self._endpoints.get('search').format(id=self.object_id,
-                                                 search_text=search_text))
+                                                 search_text=_quote_url_text(search_text)))
 
         if limit is None or limit > self.protocol.max_top_value:
             batch = self.protocol.max_top_value
@@ -1756,6 +1768,8 @@ class Drive(ApiComponent):
         if not item_path.startswith("/"):
             item_path = "/" + item_path
 
+        item_path = _quote_url_text(item_path)
+
         if self.object_id:
             # reference the current drive_id
             url = self.build_url(
@@ -1874,11 +1888,11 @@ class Drive(ApiComponent):
 
         if self.object_id is None:
             url = self.build_url(self._endpoints.get('search_default').format(
-                search_text=search_text))
+                search_text=_quote_url_text(search_text)))
         else:
             url = self.build_url(
                 self._endpoints.get('search').format(id=self.object_id,
-                                                     search_text=search_text))
+                                                     search_text=_quote_url_text(search_text)))
 
         if limit is None or limit > self.protocol.max_top_value:
             batch = self.protocol.max_top_value
