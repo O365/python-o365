@@ -21,6 +21,7 @@ from .utils import (
     Recipient,
     TrackerSet,
 )
+from .utils.attachment import parse_download_attachments_mode
 
 log = logging.getLogger(__name__)
 
@@ -316,8 +317,9 @@ class Message(ApiComponent, AttachableMixin, HandleRecipientsMixin):
          (kwargs)
         :param str main_resource: use this resource instead of parent resource
          (kwargs)
-        :param bool download_attachments: whether or not to
-         download attachments (kwargs)
+        :param download_attachments: whether or not to download attachments
+         (``False``, ``True``, or ``'metadata'``) (kwargs)
+        :type download_attachments: bool or str
         """
         if parent and con:
             raise ValueError("Need a parent or a connection but not both")
@@ -335,7 +337,9 @@ class Message(ApiComponent, AttachableMixin, HandleRecipientsMixin):
             attachment_type="message_type",
         )
 
-        download_attachments = kwargs.get("download_attachments")
+        download_attachments_metadata_only = parse_download_attachments_mode(
+            kwargs.get("download_attachments")
+        )
 
         cloud_data = kwargs.get(self._cloud_data_key, {})
         cc = self._cc  # alias to shorten the code
@@ -386,8 +390,10 @@ class Message(ApiComponent, AttachableMixin, HandleRecipientsMixin):
             cc("contentType"), "HTML"
         )  # default to HTML for new messages
 
-        if download_attachments and self.has_attachments:
-            self.attachments.download_attachments()
+        if download_attachments_metadata_only is not None and self.has_attachments:
+            self.attachments.download_attachments(
+                metadata_only=download_attachments_metadata_only
+            )
 
         self.__sender = self._recipient_from_cloud(
             cloud_data.get(cc("from"), None), field=cc("from")

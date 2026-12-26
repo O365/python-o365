@@ -20,6 +20,7 @@ from .utils import (
     Pagination,
     TrackerSet,
 )
+from .utils.attachment import parse_download_attachments_mode
 from .utils.windows_tz import get_windows_tz
 
 log = logging.getLogger(__name__)
@@ -855,8 +856,9 @@ class Event(ApiComponent, AttachableMixin, HandleRecipientsMixin):
          (kwargs)
         :param str calendar_id: id of the calender to add this event in
          (kwargs)
-        :param bool download_attachments: whether or not to download attachments
-         (kwargs)
+        :param download_attachments: whether or not to download attachments
+         (``False``, ``True``, or ``'metadata'``) (kwargs)
+        :type download_attachments: bool or str
         :param str subject: subject of the event (kwargs)
         """
         if parent and con:
@@ -876,7 +878,9 @@ class Event(ApiComponent, AttachableMixin, HandleRecipientsMixin):
         self._track_changes = TrackerSet(casing=cc)
         #: The calendar's unique identifier. |br| **Type:** str
         self.calendar_id = kwargs.get('calendar_id', None)
-        download_attachments = kwargs.get('download_attachments')
+        download_attachments_metadata_only = parse_download_attachments_mode(
+            kwargs.get('download_attachments')
+        )
         cloud_data = kwargs.get(self._cloud_data_key, {})
 
         #: Unique identifier for the event.  |br| **Type:** str
@@ -916,8 +920,10 @@ class Event(ApiComponent, AttachableMixin, HandleRecipientsMixin):
         #: Set to true if the event has attachments.  |br| **Type:** bool
         self.has_attachments = cloud_data.get(cc('hasAttachments'), False)
         self.__attachments = EventAttachments(parent=self, attachments=[])
-        if self.has_attachments and download_attachments:
-            self.attachments.download_attachments()
+        if self.has_attachments and download_attachments_metadata_only is not None:
+            self.attachments.download_attachments(
+                metadata_only=download_attachments_metadata_only
+            )
         self.__categories = cloud_data.get(cc('categories'), [])
         #: A unique identifier for an event across calendars. This ID is different for each occurrence in a recurring series.  |br| **Type:** str
         self.ical_uid = cloud_data.get(cc('iCalUId'), None)
@@ -1793,12 +1799,15 @@ class Calendar(ApiComponent, HandleRecipientsMixin):
         :param int batch: batch size, retrieves items in
          batches allowing to retrieve more items than the limit.
         :param download_attachments: downloads event attachments
+         (``False``, ``True``, or ``'metadata'``)
+        :type download_attachments: bool or str
         :param bool include_recurring: whether to include recurring events or not
         :param start_recurring: a string datetime or a Query object with just a start condition
         :param end_recurring: a string datetime or a Query object with just an end condition
         :return: list of events in this calendar
         :rtype: list[Event] or Pagination
         """
+        parse_download_attachments_mode(download_attachments)
 
         if self.calendar_id is None:
             # I'm the default calendar
@@ -2128,7 +2137,9 @@ class Schedule(ApiComponent):
         :type order_by: Query or str
         :param int batch: batch size, retrieves items in
          batches allowing to retrieve more items than the limit.
-        :param bool download_attachments: downloads event attachments
+        :param download_attachments: downloads event attachments
+         (``False``, ``True``, or ``'metadata'``)
+        :type download_attachments: bool or str
         :param bool include_recurring: whether to include recurring events or not
         :param start_recurring: a string datetime or a Query object with just a start condition
         :param end_recurring: a string datetime or a Query object with just an end condition
