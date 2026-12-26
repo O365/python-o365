@@ -242,9 +242,8 @@ class BaseAttachment(ApiComponent):
         cc = self._cc
         if cc('id') in data:
             self.attachment_id = data.get(cc('id'))
-        content_id = data.get(cc('contentId'))
-        if content_id is not None:
-            self.content_id = content_id
+        if cc('contentId') in data:
+            self.content_id = data.get(cc('contentId'))
         if cc('isInline') in data:
             self.is_inline = bool(data.get(cc('isInline')))
         if cc('name') in data:
@@ -558,20 +557,32 @@ class BaseAttachments(ApiComponent):
     def _merge_cloud_attachments(self, attachments):
         """Merge cloud attachment dicts into this collection without
         duplicating existing cloud attachments (or duplicate IDs within the
-        same response). Previously loaded cloud attachments are updated in
-        place and are not pruned.
+        same response) and without resurrecting cloud attachments queued in
+        ``__removed_attachments`` for deletion. Existing cloud attachments are
+        updated only after all new entries have been constructed.
         """
         existing_by_id = {
             att.attachment_id: att
             for att in self.__attachments
             if att.on_cloud and att.attachment_id is not None
         }
+        removed_ids = {
+            att.attachment_id
+            for att in self.__removed_attachments
+            if att.on_cloud and att.attachment_id is not None
+        }
+        pending_updates = []
         new_attachments = []
+        new_by_id = {}
         id_key = self._cc('id')
         for cloud_att in attachments:
             att_id = cloud_att.get(id_key)
+            if att_id is not None and att_id in removed_ids:
+                continue
             if att_id is not None and att_id in existing_by_id:
-                existing_by_id[att_id]._update_from_cloud_data(cloud_att)
+                pending_updates.append((existing_by_id[att_id], cloud_att))
+            elif att_id is not None and att_id in new_by_id:
+                pending_updates.append((new_by_id[att_id], cloud_att))
             else:
                 att = self._attachment_constructor(
                     {self._cloud_data_key: cloud_att},
@@ -580,7 +591,9 @@ class BaseAttachments(ApiComponent):
                 )
                 new_attachments.append(att)
                 if att.attachment_id is not None:
-                    existing_by_id[att.attachment_id] = att
+                    new_by_id[att.attachment_id] = att
+        for target_att, cloud_att in pending_updates:
+            target_att._update_from_cloud_data(cloud_att)
         if new_attachments:
             self.__attachments.extend(new_attachments)
             self._update_parent_attachments()
@@ -591,13 +604,15 @@ class BaseAttachments(ApiComponent):
         Need a call to 'attachment.save' to save them on disk.
 
         Existing cloud attachments matching by ``attachment_id`` are updated in
-        place without duplicating or pruning previously loaded entries.
+        place without duplicating or pruning previously loaded entries, and
+        cloud attachments already removed locally are not resurrected.
 
         :param bool metadata_only: if True, retrieve only base attachment
          metadata (id, name, contentType, size, isInline) without downloading
-         contentBytes; ``content`` and ``content_id`` remain ``None`` until
-         ``attachment.download_content()`` or a full ``download_attachments()``
-         is called.
+         contentBytes; for newly loaded attachments, ``content`` and
+         ``content_id`` remain ``None`` until ``attachment.download_content()``
+         or a full ``download_attachments()`` is called (existing loaded content
+         is preserved).
         :return: Success / Failure
         :rtype: bool
         """
@@ -628,7 +643,7 @@ class BaseAttachments(ApiComponent):
         data = response.json()
         attachments = list(data.get('value', []))
         next_link = data.get(NEXT_LINK_KEYWORD)
-        seen_links = set()
+        seen_links = {url}
         while next_link and next_link not in seen_links:
             seen_links.add(next_link)
             next_response = self._parent.con.get(next_link)
@@ -639,11 +654,12 @@ class BaseAttachments(ApiComponent):
             next_link = next_data.get(NEXT_LINK_KEYWORD)
 
         # Everything received from cloud must be passed as self._cloud_data_key
+        previous_untrack = self.untrack
         self.untrack = True
         try:
             self._merge_cloud_attachments(attachments)
         finally:
-            self.untrack = False
+            self.untrack = previous_untrack
 
         # TODO: when it's a item attachment the attachment itself
         #  is not downloaded. We must download it...

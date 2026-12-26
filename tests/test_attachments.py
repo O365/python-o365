@@ -1095,3 +1095,199 @@ class TestDownloadAttachmentsMode:
         assert len(batched) == 1
         assert len(batched[0].attachments) == 0
         assert len(con.calls) == 3
+
+
+class TestMergeAndStateInvariants:
+    base_url = MSGraphProtocol().service_url
+
+    def test_removed_cloud_attachment_not_resurrected_on_redownload(self):
+        payload = {
+            "value": [
+                {
+                    "@odata.type": "#microsoft.graph.fileAttachment",
+                    "id": "att-del",
+                    "name": "remove_me.txt",
+                    "contentType": "text/plain",
+                    "size": 5,
+                    "isInline": False,
+                },
+                {
+                    "@odata.type": "#microsoft.graph.fileAttachment",
+                    "id": "att-keep",
+                    "name": "keep_me.txt",
+                    "contentType": "text/plain",
+                    "size": 8,
+                    "isInline": False,
+                },
+            ]
+        }
+        con = MockConnection([MockResponse(payload), MockResponse(payload)])
+        msg = _make_message(con, download_attachments="metadata")
+        assert [a.attachment_id for a in msg.attachments] == ["att-del", "att-keep"]
+
+        msg.attachments.remove("remove_me.txt")
+        assert [a.attachment_id for a in msg.attachments] == ["att-keep"]
+
+        assert msg.attachments.download_attachments(metadata_only=True) is True
+        assert [a.attachment_id for a in msg.attachments] == ["att-keep"]
+
+    def test_merge_is_atomic_on_constructor_failure(self):
+        con = MockConnection(
+            [
+                MockResponse(
+                    {
+                        "value": [
+                            {
+                                "@odata.type": "#microsoft.graph.fileAttachment",
+                                "id": "att-1",
+                                "name": "original.txt",
+                                "size": 10,
+                                "isInline": False,
+                            }
+                        ]
+                    }
+                ),
+                MockResponse(
+                    {
+                        "value": [
+                            {
+                                "@odata.type": "#microsoft.graph.fileAttachment",
+                                "id": "att-1",
+                                "name": "mutated.txt",
+                                "size": 20,
+                                "isInline": False,
+                            },
+                            {
+                                "@odata.type": "#microsoft.graph.fileAttachment",
+                                "id": "att-2",
+                                "name": "boom.txt",
+                                "size": 30,
+                                "isInline": False,
+                            },
+                        ]
+                    }
+                ),
+            ]
+        )
+        msg = _make_message(con, download_attachments="metadata")
+        assert msg.attachments[0].name == "original.txt"
+
+        def failing_ctor(*args, **kwargs):
+            raise RuntimeError("ctor failure")
+
+        msg.attachments._attachment_constructor = failing_ctor
+        with pytest.raises(RuntimeError, match="ctor failure"):
+            msg.attachments.download_attachments(metadata_only=True)
+
+        assert len(msg.attachments) == 1
+        assert msg.attachments[0].name == "original.txt"
+        assert msg.attachments[0].size == 10
+
+    def test_download_attachments_preserves_caller_untrack_true(self):
+        con = MockConnection(
+            [
+                MockResponse(
+                    {
+                        "value": [
+                            {
+                                "@odata.type": "#microsoft.graph.fileAttachment",
+                                "id": "att-1",
+                                "name": "a.txt",
+                                "size": 1,
+                                "isInline": False,
+                            }
+                        ]
+                    }
+                )
+            ]
+        )
+        msg = _make_message(con, download_attachments=False)
+        msg.attachments.untrack = True
+        assert msg.attachments.download_attachments(metadata_only=True) is True
+        assert msg.attachments.untrack is True
+
+    def test_pagination_stops_when_next_link_points_to_initial_url(self):
+        initial_url = self.base_url + "me/messages/msg-1/attachments"
+        con = MockConnection(
+            [
+                MockResponse(
+                    {
+                        "value": [
+                            {
+                                "@odata.type": "#microsoft.graph.fileAttachment",
+                                "id": "att-1",
+                                "name": "p1.txt",
+                                "size": 4,
+                                "isInline": False,
+                            }
+                        ],
+                        "@odata.nextLink": initial_url,
+                    }
+                )
+            ]
+        )
+        msg = _make_message(con, download_attachments=False)
+        assert msg.attachments.download_attachments(metadata_only=False) is True
+        assert len(con.calls) == 1
+        assert [a.attachment_id for a in msg.attachments] == ["att-1"]
+
+    def test_explicit_null_content_id_clears_stale_value_while_omitted_preserves(self):
+        con = MockConnection(
+            [
+                MockResponse(
+                    {
+                        "value": [
+                            {
+                                "@odata.type": "#microsoft.graph.fileAttachment",
+                                "id": "att-1",
+                                "name": "img.png",
+                                "contentId": "cid-1",
+                                "contentBytes": "YWJj",
+                                "size": 3,
+                                "isInline": True,
+                            }
+                        ]
+                    }
+                ),
+                MockResponse(
+                    {
+                        "value": [
+                            {
+                                "@odata.type": "#microsoft.graph.fileAttachment",
+                                "id": "att-1",
+                                "name": "img.png",
+                                "size": 3,
+                                "isInline": True,
+                            }
+                        ]
+                    }
+                ),
+                MockResponse(
+                    {
+                        "value": [
+                            {
+                                "@odata.type": "#microsoft.graph.fileAttachment",
+                                "id": "att-1",
+                                "name": "img.png",
+                                "contentId": None,
+                                "contentBytes": "YWJj",
+                                "size": 3,
+                                "isInline": False,
+                            }
+                        ]
+                    }
+                ),
+            ]
+        )
+        msg = _make_message(con, download_attachments=True)
+        assert msg.attachments[0].content_id == "cid-1"
+
+        # Metadata-only omits contentId: existing content_id and content preserved.
+        assert msg.attachments.download_attachments(metadata_only=True) is True
+        assert msg.attachments[0].content_id == "cid-1"
+        assert msg.attachments[0].content == "YWJj"
+
+        # Full response explicitly sets contentId: None -> clears stale value.
+        assert msg.attachments.download_attachments(metadata_only=False) is True
+        assert msg.attachments[0].content_id is None
+        assert msg.attachments[0].is_inline is False
