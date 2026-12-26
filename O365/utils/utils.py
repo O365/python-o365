@@ -583,14 +583,18 @@ class Pagination(ApiComponent):
         if self.next_link is None:
             raise StopIteration()
 
-        response = self.con.get(self.next_link)
-        if not response:
-            raise StopIteration()
+        data = []
+        # A page can be empty and still link to a next page with results
+        while not data and self.next_link:
+            response = self.con.get(self.next_link)
+            if not response:
+                raise StopIteration()
 
-        data = response.json()
+            page = response.json()
 
-        self.next_link = data.get(NEXT_LINK_KEYWORD, None) or None
-        data = data.get('value', [])
+            self.next_link = page.get(NEXT_LINK_KEYWORD, None) or None
+            data = page.get('value', [])
+
         if self.constructor:
             # Everything  from cloud must be passed as self._cloud_data_key
             self.data = []
