@@ -518,7 +518,9 @@ class Contact(ApiComponent, AttachableMixin):
             cc('emailAddresses'): [{self._cc('name'): recipient.name or '',
                                     self._cc('address'): recipient.address}
                                    for recipient in self.emails],
-            cc("birthday"): self.__birthday.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            cc("birthday"): (self.__birthday.strftime("%Y-%m-%dT%H:%M:%SZ")
+                             if isinstance(self.__birthday, dt.date)
+                             else self.__birthday),
             cc('businessAddress'): self.__business_address,
             cc('homeAddress'): self.__home_address,
             cc('otherAddress'): self.__other_address,
@@ -851,9 +853,10 @@ class ContactFolder(BaseContactFolder):
 
         # Everything received from cloud must be passed as self._cloud_data_key
         # we don't pass parent, as this folder may not be a child of self.
-        return self.__class__(con=self.con, protocol=self.protocol,
-                              main_resource=self.main_resource,
-                              **{self._cloud_data_key: folder})
+        folder_constructor = getattr(self, "folder_constructor", type(self))
+        return folder_constructor(con=self.con, protocol=self.protocol,
+                                  main_resource=self.main_resource,
+                                  **{self._cloud_data_key: folder})
 
     def get_folders(self, limit=None, *, query=None, order_by=None):
         """ Returns a list of child folders
@@ -892,7 +895,8 @@ class ContactFolder(BaseContactFolder):
 
         data = response.json()
 
-        return [self.__class__(parent=self, **{self._cloud_data_key: folder})
+        folder_constructor = getattr(self, "folder_constructor", type(self))
+        return [folder_constructor(parent=self, **{self._cloud_data_key: folder})
                 for folder in data.get('value', [])]
 
     def create_child_folder(self, folder_name):
@@ -920,7 +924,8 @@ class ContactFolder(BaseContactFolder):
         folder = response.json()
 
         # Everything received from cloud must be passed as self._cloud_data_key
-        return self.__class__(parent=self, **{self._cloud_data_key: folder})
+        folder_constructor = getattr(self, "folder_constructor", type(self))
+        return folder_constructor(parent=self, **{self._cloud_data_key: folder})
 
     def update_folder_name(self, name):
         """ Change this folder name
@@ -1005,15 +1010,15 @@ class ContactFolder(BaseContactFolder):
         return True
 
     def new_contact(self):
-        """ Creates a new contact to be saved into it's parent folder
+        """ Creates a new contact to be saved in this folder
 
         :return: newly created contact
         :rtype: Contact
         """
-        contact = self.contact_constructor(parent=self)
-        if not self.root:
-            contact.__folder_id = self.folder_id
-        return contact
+        if self.root:
+            return self.contact_constructor(parent=self)
+        data = {self._cc('parentFolderId'): self.folder_id}
+        return self.contact_constructor(parent=self, **{self._cloud_data_key: data})
 
     def new_message(self, recipient_type=RecipientType.TO, *, query=None):
         """ This method returns a new draft Message instance with all the
@@ -1045,6 +1050,8 @@ class ContactFolder(BaseContactFolder):
 
 class AddressBook(ContactFolder):
     """ A class representing an address book """
+
+    folder_constructor = ContactFolder  #: :meta private:
 
     def __init__(self, *, parent=None, con=None, **kwargs):
         # Set instance to be a root instance
