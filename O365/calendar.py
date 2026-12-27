@@ -1,6 +1,7 @@
 import calendar
 import datetime as dt
 import logging
+from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 # noinspection PyPep8Naming
@@ -1550,6 +1551,66 @@ class Event(ApiComponent, AttachableMixin, HandleRecipientsMixin):
             self.__modified = dt.datetime.now().replace(tzinfo=self.protocol.timezone)
 
         return True
+
+    def _open_extension_url(self, extension_name, *, collection=False):
+        if not self.object_id:
+            raise RuntimeError('Open extensions require a saved event')
+        if not isinstance(extension_name, str) or extension_name.strip() in ('', '.', '..'):
+            raise ValueError('An extension name is required')
+
+        url = self.build_url(self._endpoints['event'].format(id=self.object_id)) + '/extensions'
+        return url if collection else url + '/' + quote(extension_name, safe='')
+
+    @staticmethod
+    def _open_extension_data(extension_name, properties):
+        if {'id', 'extensionName', '@odata.type'}.intersection(properties):
+            raise ValueError('Pass only custom properties for an open extension')
+        # Keep application-defined keys exactly as supplied.
+        return {'@odata.type': '#microsoft.graph.openTypeExtension',
+                'extensionName': extension_name, **properties}
+
+    def add_open_extension(self, extension_name, properties):
+        """ Add custom data to a saved event without saving other event changes.
+
+        :param str extension_name: stable name identifying this extension
+        :param dict properties: custom properties to store
+        :return: the created extension or None on failure
+        :rtype: dict or None
+        """
+        url = self._open_extension_url(extension_name, collection=True)
+        response = self.con.post(url, data=self._open_extension_data(extension_name, properties))
+        return response.json() if response else None
+
+    def get_open_extension(self, extension_name):
+        """ Fetch a saved event's open extension.
+
+        :param str extension_name: name or fully qualified extension id
+        :return: the extension or None on failure
+        :rtype: dict or None
+        """
+        response = self.con.get(self._open_extension_url(extension_name))
+        return response.json() if response else None
+
+    def update_open_extension(self, extension_name, properties):
+        """ Update custom data on a saved event without saving other event changes.
+
+        :param str extension_name: name used to create the extension
+        :param dict properties: custom properties to add or change
+        :return: the updated extension or None on failure
+        :rtype: dict or None
+        """
+        url = self._open_extension_url(extension_name)
+        response = self.con.patch(url, data=self._open_extension_data(extension_name, properties))
+        return response.json() if response else None
+
+    def delete_open_extension(self, extension_name):
+        """ Remove an open extension from a saved event.
+
+        :param str extension_name: name or fully qualified extension id
+        :return: Success / Failure
+        :rtype: bool
+        """
+        return bool(self.con.delete(self._open_extension_url(extension_name)))
 
     def accept_event(self, comment=None, *, send_response=True,
                      tentatively=False):
