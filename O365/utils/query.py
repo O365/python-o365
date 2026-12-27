@@ -486,10 +486,12 @@ class QueryBuilder:
         """
         self.protocol = protocol() if isinstance(protocol, type) else protocol
 
-    def _parse_filter_word(self, word: FilterWord) -> str:
+    def _parse_filter_word(self, word: FilterWord, escape_quotes: bool = True) -> str:
         """ Converts the word parameter into a string """
         if isinstance(word, str):
-            # string must be enclosed in quotes
+            # string must be enclosed in quotes, and a quote in it is doubled in OData
+            if escape_quotes:
+                word = word.replace("'", "''")
             parsed_word = f"'{word}'"
         elif isinstance(word, bool):
             # bools are treated as lower case bools
@@ -755,7 +757,7 @@ class QueryBuilder:
         :param attribute: the attribute to search the word on
         :return: a CompositeFilter instance that can render the OData search operation
         """
-        word = self._parse_filter_word(word)
+        word = self._parse_filter_word(word, escape_quotes=False)
         if attribute:
             attribute = self._get_attribute_from_mapping(attribute)
         search = SearchFilter(word=word, attribute=attribute)
