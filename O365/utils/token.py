@@ -34,6 +34,7 @@ class BaseTokenBackend(TokenCache):
     def __init__(self):
         super().__init__()
         self._has_state_changed: bool = False
+        self._expired_access_token_target: Optional[str] = None
         #: Optional cryptography manager.  |br| **Type:** CryptographyManagerType
         self.cryptography_manager: Optional[CryptographyManagerType] = None
 
@@ -179,13 +180,14 @@ class BaseTokenBackend(TokenCache):
         token = self.get_refresh_token(username=username) or self.get_access_token(
             username=username
         )
-        if token:
-            scopes_str = token.get("target")
-            if scopes_str:
-                scopes = scopes_str.split(" ")
-                if remove_reserved:
-                    scopes = [scope for scope in scopes if scope not in RESERVED_SCOPES]
-                return scopes
+        scopes_str = token.get("target") if token else None
+        if not token and username is None:
+            scopes_str = self._expired_access_token_target
+        if scopes_str:
+            scopes = scopes_str.split(" ")
+            if remove_reserved:
+                scopes = [scope for scope in scopes if scope not in RESERVED_SCOPES]
+            return scopes
         return None
 
     def remove_data(self, *, username: str) -> bool:
@@ -232,6 +234,14 @@ class BaseTokenBackend(TokenCache):
 
     def modify(self, credential_type, old_entry, new_key_value_pairs=None) -> None:
         """Modify content in the cache."""
+        if (
+            credential_type == TokenCache.CredentialType.ACCESS_TOKEN
+            and not new_key_value_pairs
+            and not old_entry.get("home_account_id")
+            and int(old_entry.get("expires_on") or 0) < dt.datetime.now().timestamp()
+        ):
+            # MSAL drops expired access tokens; keep the app-only scopes for a later refresh
+            self._expired_access_token_target = old_entry.get("target")
         super().modify(credential_type, old_entry, new_key_value_pairs)
         self._has_state_changed = True
 
