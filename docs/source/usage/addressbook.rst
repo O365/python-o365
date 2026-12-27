@@ -19,6 +19,8 @@ Contact Folders
 Represents a Folder within your Contacts Section in Office 365. AddressBook class represents the parent folder (it's a folder itself).
 
 You can get any folder in your address book by requesting child folders or filtering by name.
+Call ``get_contacts()`` or ``new_contact()`` on the returned folder to read or create
+contacts there. Calling the same methods on the address book uses the root folder.
 
 .. code-block:: python
 
