@@ -67,6 +67,26 @@ Working with Calendar instances:
         else:
             event.decline("No way I'm coming, I'll be in Spain", send_response=False)  # decline the event but don't send a response to the organizer
 
+**Custom data on calendar events**
+
+Use a Microsoft Graph ``openTypeExtension`` to store application data on an existing
+event. For a new event, call ``event.save()`` first. These methods contact Graph
+immediately and leave any unsaved edits to the event alone.
+
+.. code-block:: python
+
+    name = 'com.example.schedule'
+    event.add_open_extension(name, {'projectCode': 'A', 'hours': 2})
+    event.update_open_extension(name, {'hours': 3})
+    extension = event.get_open_extension(name)
+    if extension is not None:
+        print(extension['projectCode'], extension['hours'])
+    event.delete_open_extension(name)
+
+Reuse a stable extension name across events. Each distinct name uses a limited
+Outlook mailbox resource. Pass only custom fields in the properties dictionary.
+See Microsoft's `open extension guidance <https://learn.microsoft.com/en-us/graph/api/resources/opentypeextension#outlook-specific-considerations>`_.
+
 **Notes regarding Calendars and Events**:
 
 1. Include_recurring=True:
