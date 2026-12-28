@@ -508,7 +508,7 @@ class QueryBuilder:
             parsed_word = str(word)
         return parsed_word
 
-    def _get_attribute_from_mapping(self, attribute: str) -> str:
+    def _get_attribute_from_mapping(self, attribute: Optional[str]) -> str:
         """
         Look up the provided attribute into the query builder mapping
         Applies a conversion to the appropriate casing defined by the protocol.
@@ -516,6 +516,8 @@ class QueryBuilder:
         :param attribute: attribute to look up
         :return: the attribute itself of if found the corresponding complete attribute in the mapping
         """
+        if attribute is None:
+            return ""
         mapping = self._attribute_mapping.get(attribute)
         if mapping:
             attribute = "/".join(
@@ -525,7 +527,7 @@ class QueryBuilder:
             attribute = self.protocol.convert_case(attribute)
         return attribute
 
-    def logical_operation(self, operation: str, attribute: str, word: FilterWord) -> CompositeFilter:
+    def logical_operation(self, operation: str, attribute: Optional[str], word: FilterWord) -> CompositeFilter:
         """ Apply a logical operation like equals, less than, etc.
 
         :param operation: how to combine with a new one
@@ -538,7 +540,7 @@ class QueryBuilder:
                                        self._parse_filter_word(word))
         return CompositeFilter(filters=logical_filter)
 
-    def equals(self, attribute: str, word: FilterWord) -> CompositeFilter:
+    def equals(self, attribute: Optional[str], word: FilterWord) -> CompositeFilter:
         """ Return an equals check
 
         :param attribute: attribute to compare word with
@@ -547,7 +549,7 @@ class QueryBuilder:
         """
         return self.logical_operation("eq", attribute, word)
 
-    def unequal(self, attribute: str, word: FilterWord) -> CompositeFilter:
+    def unequal(self, attribute: Optional[str], word: FilterWord) -> CompositeFilter:
         """ Return an unequal check
 
         :param attribute: attribute to compare word with
@@ -556,7 +558,7 @@ class QueryBuilder:
         """
         return self.logical_operation("ne", attribute, word)
 
-    def greater(self, attribute: str, word: FilterWord) -> CompositeFilter:
+    def greater(self, attribute: Optional[str], word: FilterWord) -> CompositeFilter:
         """ Return a 'greater than' check
 
         :param attribute: attribute to compare word with
@@ -565,7 +567,7 @@ class QueryBuilder:
         """
         return self.logical_operation("gt", attribute, word)
 
-    def greater_equal(self, attribute: str, word: FilterWord) -> CompositeFilter:
+    def greater_equal(self, attribute: Optional[str], word: FilterWord) -> CompositeFilter:
         """ Return a 'greater than or equal to' check
 
         :param attribute: attribute to compare word with
@@ -574,7 +576,7 @@ class QueryBuilder:
         """
         return self.logical_operation("ge", attribute, word)
 
-    def less(self, attribute: str, word: FilterWord) -> CompositeFilter:
+    def less(self, attribute: Optional[str], word: FilterWord) -> CompositeFilter:
         """ Return a 'less than' check
 
         :param attribute: attribute to compare word with
@@ -583,7 +585,7 @@ class QueryBuilder:
         """
         return self.logical_operation("lt", attribute, word)
 
-    def less_equal(self, attribute: str, word: FilterWord) -> CompositeFilter:
+    def less_equal(self, attribute: Optional[str], word: FilterWord) -> CompositeFilter:
         """ Return a 'less than or equal to' check
 
         :param attribute: attribute to compare word with
@@ -592,7 +594,7 @@ class QueryBuilder:
         """
         return self.logical_operation("le", attribute, word)
 
-    def function_operation(self, operation: str, attribute: str, word: FilterWord) -> CompositeFilter:
+    def function_operation(self, operation: str, attribute: Optional[str], word: FilterWord) -> CompositeFilter:
         """ Apply a function operation
 
         :param operation: function name to operate on attribute
@@ -605,7 +607,7 @@ class QueryBuilder:
                                          self._parse_filter_word(word))
         return CompositeFilter(filters=function_filter)
 
-    def contains(self, attribute: str, word: FilterWord) -> CompositeFilter:
+    def contains(self, attribute: Optional[str], word: FilterWord) -> CompositeFilter:
         """ Adds a contains word check
 
         :param attribute: the name of the attribute on which to apply the function
@@ -614,7 +616,7 @@ class QueryBuilder:
         """
         return self.function_operation("contains", attribute, word)
 
-    def startswith(self, attribute: str, word: FilterWord) -> CompositeFilter:
+    def startswith(self, attribute: Optional[str], word: FilterWord) -> CompositeFilter:
         """ Adds a startswith word check
 
         :param attribute: the name of the attribute on which to apply the function
@@ -623,7 +625,7 @@ class QueryBuilder:
         """
         return self.function_operation("startswith", attribute, word)
 
-    def endswith(self, attribute: str, word: FilterWord) -> CompositeFilter:
+    def endswith(self, attribute: Optional[str], word: FilterWord) -> CompositeFilter:
         """ Adds a endswith word check
 
         :param attribute: the name of the attribute on which to apply the function
