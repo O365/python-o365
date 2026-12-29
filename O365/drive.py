@@ -2,7 +2,7 @@ import logging
 import warnings
 from pathlib import Path
 from time import sleep
-from typing import Union, Optional
+from typing import Callable, Union, Optional
 from urllib.parse import quote, urlparse
 from io import BytesIO
 
@@ -33,11 +33,33 @@ ALLOWED_PDF_EXTENSIONS = {".csv", ".doc", ".docx", ".odp", ".ods", ".odt",
                           ".rtf", ".xls", ".xlsx"}
 
 
+ProgressCallback = Callable[[int, Optional[int]], None]
+
+
+def _report_progress(callback, transferred, total):
+    if callback is None:
+        return
+    try:
+        callback(transferred, total)
+    except Exception:
+        # A progress display failure should not interrupt a transfer.
+        log.exception("Error reporting drive transfer progress")
+
+
+def _download_size(headers, fallback):
+    # Content-Length counts encoded bytes, whereas iter_content decodes them.
+    length = headers.get('Content-Length')
+    if not headers.get('Content-Encoding') and length and length.isdecimal():
+        return int(length)
+    return fallback
+
+
 class DownloadableMixin:
 
     def download(self, to_path: Union[None, str, Path] = None, name: str = None,
                  chunk_size: Union[str, int] = "auto", convert_to_pdf: bool = False,
-                 output: Optional[BytesIO] = None):
+                 output: Optional[BytesIO] = None,
+                 progress_callback: Optional[ProgressCallback] = None):
         """ Downloads this file to the local drive. Can download the
         file in chunks with multiple requests to the server.
 
@@ -52,6 +74,8 @@ class DownloadableMixin:
          if file extension in ALLOWED_PDF_EXTENSIONS
         :param BytesIO output: (optional) an opened io object to write to.
          if set, the to_path and name will be ignored
+        :param progress_callback: called after each write with cumulative bytes
+         transferred and total bytes (None if unknown).
         :return: Success / Failure
         :rtype: bool
         """
@@ -110,13 +134,26 @@ class DownloadableMixin:
                     return False
 
                 def write_output(out):
-                    if stream:
-                        for chunk in response.iter_content(
-                                chunk_size=chunk_size):
-                            if chunk:
-                                out.write(chunk)
-                    else:
-                        out.write(response.content)
+                    if not stream:
+                        content = response.content
+                        out.write(content)
+                        _report_progress(progress_callback, len(content), len(content))
+                        return
+
+                    transferred = 0
+                    total = None
+                    if progress_callback is not None:
+                        # Converting to PDF changes the size of the original item.
+                        fallback = None if convert_to_pdf else self.size or None
+                        total = _download_size(response.headers, fallback)
+
+                    for chunk in response.iter_content(chunk_size=chunk_size):
+                        if chunk:
+                            out.write(chunk)
+                            transferred += len(chunk)
+                            _report_progress(progress_callback, transferred, total)
+                    if not transferred:
+                        _report_progress(progress_callback, 0, total or 0)
 
                 if output:
                     write_output(output)
@@ -320,15 +357,19 @@ class DriveItemVersion(ApiComponent, DownloadableMixin):
 
     def download(self, to_path: Union[None, str, Path] = None, name: str = None,
                  chunk_size: Union[str, int] = 'auto', convert_to_pdf: bool = False,
-                 output: Optional[BytesIO] = None):
+                 output: Optional[BytesIO] = None,
+                 progress_callback: Optional[ProgressCallback] = None):
         """ Downloads this version.
         You can not download the current version (last one).
 
+        :param progress_callback: called with bytes transferred and total bytes
+         (None if unknown), as for File.download.
         :return: Success / Failure
         :rtype: bool
         """
         return super().download(to_path=to_path, name=name, chunk_size=chunk_size,
-                                convert_to_pdf=convert_to_pdf, output=output)
+                                convert_to_pdf=convert_to_pdf, output=output,
+                                progress_callback=progress_callback)
 
 
 class DriveItemPermission(ApiComponent):
@@ -1334,7 +1375,8 @@ class Folder(DriveItem):
             stream_size=None,
             conflict_handling=None,
             file_created_date_time: str = None,
-            file_last_modified_date_time: str= None
+            file_last_modified_date_time: str = None,
+            progress_callback: Optional[ProgressCallback] = None
     ):
         """ Uploads a file
 
@@ -1353,6 +1395,8 @@ class Folder(DriveItem):
          None to use default (overwrite). Options: fail | replace | rename
         :param file_created_date_time: allow to force file created date time while uploading
         :param file_last_modified_date_time: allow to force file last modified date time while uploading
+        :param progress_callback: called with cumulative bytes transferred and
+         total bytes after each successful upload request.
         :type conflict_handling: str
         :return: uploaded file
         :rtype: DriveItem
@@ -1388,6 +1432,7 @@ class Folder(DriveItem):
             if not response:
                 return None
 
+            _report_progress(progress_callback, len(data), file_size)
             data = response.json()
 
             return self._classifier(data)(parent=self,
@@ -1442,7 +1487,6 @@ class Folder(DriveItem):
                                                    transfer_bytes - 1,
                                                    file_size)
                     }
-                    current_bytes += transfer_bytes
 
                     # this request mut NOT send the authorization header.
                     # so we use a naive simple request.
@@ -1452,6 +1496,8 @@ class Folder(DriveItem):
                     if not response:
                         return None
 
+                    current_bytes += transfer_bytes
+                    _report_progress(progress_callback, current_bytes, file_size)
                     if response.status_code != 202:
                         # file is completed
                         data = response.json()

@@ -107,3 +107,26 @@ You can also:
             version.restore()  # restore the version 2.0 of this file
 
     # ... and much more ...
+
+Transfer progress
+-----------------
+
+Pass a callback to track bytes written during downloads or accepted by OneDrive
+during uploads. The first argument is cumulative. The second is the total size
+in bytes, or ``None`` if it is unknown, as can happen during PDF conversion.
+
+.. code-block:: python
+
+    def report_progress(transferred, total):
+        if total:
+            print(f"{transferred / total:.0%}")
+        else:
+            print(f"{transferred} bytes transferred")
+
+    file.download(to_path='/quotes/', chunk_size=256 * 1024,
+                  progress_callback=report_progress)
+    folder.upload_file(item='quotes.txt', progress_callback=report_progress)
+
+File versions also accept ``progress_callback`` when downloading. Simple uploads
+and non-streaming downloads report once. The callback runs synchronously.
+Exceptions from it are logged and the transfer continues.
