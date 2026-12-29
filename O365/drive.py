@@ -1579,8 +1579,11 @@ class Drive(ApiComponent):
                                       **{self._cloud_data_key: data})
 
     def _base_get_list(self, url, limit=None, *, query=None, order_by=None,
-                       batch=None, params={}):
+                       batch=None, params=None):
         """ Returns a collection of drive items """
+
+        # copy the params so that nothing is kept for the next call
+        params = dict(params or {})
 
         if limit is None or limit > self.protocol.max_top_value:
             batch = self.protocol.max_top_value
