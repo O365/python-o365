@@ -335,6 +335,24 @@ class TestMessageApiCalls:
         [call] = msg.con.calls
         assert call.url == self.base_url + "me/messages/123/send"
 
+    def test_send_draft_with_delayed_delivery(self):
+        msg = message(__cloud_data__={"id": "123", "isDraft": True})
+        msg.con.responses.append(MockResponse())
+        msg.delay_delivery("2030-01-01T10:00:00Z")
+        assert msg.send()
+        assert [(c.method, c.url, c.payload) for c in msg.con.calls] == [
+            (
+                "patch",
+                self.base_url + "me/messages/123",
+                {
+                    "singleValueExtendedProperties": [
+                        {"id": "SystemTime 0x3FEF", "value": "2030-01-01T10:00:00Z"}
+                    ]
+                },
+            ),
+            ("post", self.base_url + "me/messages/123/send", None),
+        ]
+
     def test_reply(self):
         msg = message(__cloud_data__={"id": "123", "isDraft": False})
         msg.reply(to_all=True)
