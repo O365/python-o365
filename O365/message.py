@@ -777,6 +777,7 @@ class Message(ApiComponent, AttachableMixin, HandleRecipientsMixin):
                 "id": "SystemTime 0x3FEF",
                 "value": delay_seconds_or_absolute_datetime
             })
+        self._track_changes.add("singleValueExtendedProperties")
 
     def to_api_data(self, restrict_keys=None):
         """ Returns a dict representation of this message prepared to be sent
